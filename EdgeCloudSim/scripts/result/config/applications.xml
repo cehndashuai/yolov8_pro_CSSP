@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<applications>
+	<!-- 适配YOLOv8推理的核心应用 -->
+	<application name="YOLOv8_DETECTION">
+		<usage_percentage>50</usage_percentage>
+		<prob_cloud_selection>5</prob_cloud_selection> <!-- YOLO需低延迟，优先边缘（仅5%选云端） -->
+		<poisson_interarrival>2</poisson_interarrival> <!-- 平均2秒一个推理请求（边缘场景典型值） -->
+		<delay_sensitivity>2</delay_sensitivity> <!-- 高延迟敏感度（0=无，2=高），匹配26.32ms低延迟需求 -->
+		<active_period>30</active_period> <!-- 推理活跃期30秒 -->
+		<idle_period>10</idle_period> <!-- 空闲期10秒 -->
+		<data_upload>1500</data_upload> <!-- 上传640x640推理图片（≈1.5MB=1500KB） -->
+		<data_download>50</data_download> <!-- 下载推理结果（边界框/类别，仅50KB） -->
+		<task_length>7171.84</task_length> <!-- 核心：匹配你的task_length_mean=7171.84 MI -->
+		<required_core>2</required_core> <!-- YOLOv8推理需2核心（匹配XML中VM的core=2） -->
+		<vm_utilization_on_edge>3.0</vm_utilization_on_edge> <!-- 边缘VM利用率（贴合272000 MIPS算力） -->
+		<vm_utilization_on_cloud>0.3</vm_utilization_on_cloud> <!-- 云端利用率 -->
+		<vm_utilization_on_mobile>0</vm_utilization_on_mobile> <!-- 移动端无本地推理-->
+	</application>
+	<!-- 辅助应用1：轻量视觉推理（占30%，参数适配边缘场景） -->
+	<application name="LIGHT_VISION">
+		<usage_percentage>30</usage_percentage>
+		<prob_cloud_selection>10</prob_cloud_selection>
+		<poisson_interarrival>3</poisson_interarrival>
+		<delay_sensitivity>1</delay_sensitivity> <!-- 中延迟敏感度 -->
+		<active_period>40</active_period>
+		<idle_period>20</idle_period>
+		<data_upload>800</data_upload> <!-- 轻量图片（800KB） -->
+		<data_download>30</data_download>
+		<task_length>3500</task_length> <!-- 约为YOLO的50%计算量 -->
+		<required_core>1</required_core>
+		<vm_utilization_on_edge>1.5</vm_utilization_on_edge>
+		<vm_utilization_on_cloud>0.15</vm_utilization_on_cloud>
+		<vm_utilization_on_mobile>0</vm_utilization_on_mobile>
+	</application>
+	<!-- 辅助应用2：数据回传（占20%，低计算量） -->
+	<application name="DATA_UPLOAD">
+		<usage_percentage>20</usage_percentage>
+		<prob_cloud_selection>20</prob_cloud_selection>
+		<poisson_interarrival>7</poisson_interarrival>
+		<delay_sensitivity>0</delay_sensitivity> <!-- 无延迟敏感度 -->
+		<active_period>45</active_period>
+		<idle_period>90</idle_period>
+		<data_upload>250</data_upload>
+		<data_download>1250</data_download>
+		<task_length>1000</task_length> <!-- 低计算量 -->
+		<required_core>1</required_core>
+		<vm_utilization_on_edge>0.5</vm_utilization_on_edge>
+		<vm_utilization_on_cloud>0.05</vm_utilization_on_cloud>
+		<vm_utilization_on_mobile>0</vm_utilization_on_mobile>
+	</application>
+</applications>
